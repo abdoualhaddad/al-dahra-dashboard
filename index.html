@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Al Dahra Dairy — Executive Dashboard Slider</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --dark:#0a2f1f;--mid:#1a5a3d;--accent:#00d084;--light:#3dd9b3;
+  --bg:#f0f7f4;--card:#fff;--border:#e2e8f0;
+  --muted:#64748b;--faint:#94a3b8;
+  --green:#059669;--greenbg:#d1fae5;
+  --reddark:#dc2626;--redbg:#fee2e2;
+  --amber:#f59e0b;--amberbg:#fef3c7;
+  --gold:#c9a24d;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f0f0f;font-family:'DM Sans',sans-serif;color:#0f172a}
+.deck{width:100vw;height:100dvh;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;transform:translateX(6vw)}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.out{opacity:0;transform:translateX(-6vw)}
+.hbar{flex-shrink:0;background:var(--dark);padding:0 20px;height:56px;min-height:56px;display:flex;align-items:center;justify-content:space-between}
+.hbar h2{font-family:'Playfair Display',serif;font-size:18px;color:#fff;font-weight:900;line-height:1.2}
+.hbar .sub{font-size:10px;color:var(--light);font-weight:700;text-align:right;max-width:48%}
+.body{flex:1;min-height:0;background:var(--bg);padding:14px 14px 64px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(10,47,31,.07);min-width:0}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:50px;font-size:9px;font-weight:800;white-space:nowrap}
+.bg{background:var(--greenbg);color:var(--green)}.br{background:var(--redbg);color:var(--reddark)}.ba{background:var(--amberbg);color:#92400e}.bn{background:#f1f5f9;color:var(--muted)}
+.nav{position:fixed;bottom:max(14px,env(safe-area-inset-bottom,14px));left:50%;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:10px;background:rgba(10,47,31,.94);backdrop-filter:blur(12px);border:1px solid rgba(0,208,132,.22);border-radius:50px;padding:8px 18px}
+.nbtn{background:none;border:none;cursor:pointer;color:var(--accent);font-size:16px;padding:3px 8px;border-radius:50px;line-height:1;transition:opacity .2s}
+.nbtn:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(0,208,132,.3);border:none;cursor:pointer;transition:all .25s}
+.dot.on{background:var(--accent);width:18px;border-radius:3px}
+.ctr{font-size:10px;color:var(--accent);font-weight:800;min-width:26px;text-align:center}
+
+/* Slide 1 */
+#s1{background:var(--dark)}
+.s1body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:36px 28px;position:relative;overflow:hidden}
+.s1c1{position:absolute;top:-80px;right:-80px;width:300px;height:300px;border-radius:50%;background:var(--mid);opacity:.7}
+.s1c2{position:absolute;top:-30px;right:-30px;width:180px;height:180px;border-radius:50%;background:var(--accent);opacity:.1}
+.s1c3{position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;border-radius:50%;background:var(--accent);opacity:.07}
+.s1tag{display:inline-flex;align-items:center;gap:6px;background:rgba(0,208,132,.1);border:1px solid rgba(0,208,132,.25);color:var(--light);padding:6px 16px;border-radius:50px;font-size:10px;font-weight:800;letter-spacing:1.2px;margin-bottom:20px;width:fit-content}
+.s1ttl{font-family:'Playfair Display',serif;font-size:clamp(32px,8vw,64px);font-weight:900;color:#fff;line-height:1.05;margin-bottom:14px;position:relative;z-index:1}
+.s1ttl span{color:var(--accent)}
+.s1sub{font-size:13px;color:var(--faint);margin-bottom:28px;line-height:1.55;max-width:440px}
+.s1chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.chip{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:12px 14px}
+.chip-l{font-size:9px;color:var(--faint);font-weight:800;letter-spacing:.6px;margin-bottom:3px}
+.chip-v{font-size:13px;color:#fff;font-weight:800}
+.s1foot{flex-shrink:0;background:var(--accent);padding:12px 20px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px}
+.s1foot span{font-size:9px;color:var(--dark);font-weight:800;letter-spacing:.4px}
+
+/* KPI */
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kcard{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px 12px;display:flex;flex-direction:column;min-width:0;box-shadow:0 2px 8px rgba(10,47,31,.07);position:relative;overflow:hidden}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--dark),var(--accent))}
+.klbl{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kval{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--dark);line-height:1;margin-bottom:2px}
+.kunit{font-size:9px;color:var(--faint);font-weight:700;margin-bottom:8px}
+.kdiv{height:1px;background:var(--border);margin-bottom:8px}
+.ksubs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ksub{background:#f8fafc;border-radius:7px;padding:7px 6px;text-align:center}
+.ksub-l{font-size:8px;color:var(--faint);font-weight:800;margin-bottom:1px}
+.ksub-v{font-size:12px;font-weight:900;color:var(--dark)}
+.kvar{padding:5px 8px;border-radius:6px;text-align:center;font-size:9px;font-weight:800;margin-top:auto}
+.kcard.wide{grid-column:1/-1}
+
+/* CSS charts */
+.chart-block{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(10,47,31,.07)}
+.ctitle{font-size:11px;font-weight:800;color:var(--dark);margin-bottom:10px}
+.css-chart{height:220px;border-left:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:end;gap:10px;padding:22px 10px 0;margin-top:4px}
+.month-group{flex:1;display:flex;align-items:end;gap:5px;height:100%;justify-content:center;position:relative}
+.vbar{width:28%;max-width:26px;border-radius:7px 7px 0 0;position:relative;min-height:25px}
+.vbar.actual{background:linear-gradient(180deg,var(--accent),var(--dark))}
+.vbar.budget{background:linear-gradient(180deg,#94a3b8,#475569)}
+.vbar .v{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;color:var(--muted);white-space:nowrap}
+.mlabel{position:absolute;bottom:-19px;left:0;right:0;text-align:center;font-size:8px;font-weight:800;color:var(--muted)}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:18px;border-top:1px solid var(--border);margin-top:18px}
+.cstat{text-align:center}.cstatv{font-size:15px;font-weight:900;color:var(--dark)}.cstatv.red{color:var(--reddark)}.cstatl{font-size:8px;color:var(--faint);font-weight:700;margin-top:1px}
+.finbars{height:205px;display:flex;align-items:end;gap:8px;padding:18px 5px 0;border-left:1px solid var(--border);border-bottom:1px solid var(--border)}
+.finitem{flex:1;height:100%;display:flex;align-items:end;justify-content:center;gap:4px;position:relative}
+.finitem .vbar{width:33%;max-width:22px}
+.finitem .mlabel{font-size:7.5px}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:10px;color:var(--muted);font-size:9px;font-weight:800}
+.legend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--accent)}
+.legend .comp:before{background:#64748b}
+
+/* Herd */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hcard{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px 12px;display:flex;flex-direction:column;gap:7px;min-width:0;box-shadow:0 2px 8px rgba(10,47,31,.07);position:relative;overflow:hidden}
+.hcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}.hcard.ok::before{background:var(--accent)}.hcard.wn::before{background:var(--amber)}
+.hlbl{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.hval{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--dark);line-height:1}
+.hunit{font-size:9px;color:var(--faint);font-weight:700}
+.pt{height:5px;background:#e8eef5;border-radius:50px;overflow:hidden}.pf{height:100%;border-radius:50px}.pf.ok{background:linear-gradient(90deg,var(--accent),var(--dark))}.pf.wn{background:var(--amber)}
+.hbadges{display:flex;gap:4px;flex-wrap:wrap}.hbud{font-size:8px;color:var(--faint);font-weight:700}
+.halert{background:var(--amberbg);border:1px solid var(--amber);border-radius:8px;padding:10px 14px;font-size:10px;font-weight:800;color:#92400e;text-align:center}
+
+/* Expenses */
+.donut-block{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px;box-shadow:0 2px 8px rgba(10,47,31,.07)}
+.donut-css{height:190px;display:flex;align-items:center;justify-content:center;position:relative}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--dark) 0 53%, var(--mid) 53% 79%, var(--accent) 79% 93%, var(--light) 93% 100%);position:relative}
+.donut:after{content:'OpEx';position:absolute;inset:42px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--dark);font-size:14px}
+.erows{display:flex;flex-direction:column;gap:12px}.erow{display:flex;flex-direction:column;gap:4px}.erowh{display:flex;justify-content:space-between;align-items:center}
+.ename{font-size:12px;font-weight:800;color:var(--dark);display:flex;align-items:center;gap:6px}.edot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.epct{font-size:16px;font-weight:900;color:var(--dark)}
+.etrack{height:7px;background:#e8eef5;border-radius:50px;overflow:hidden}.ebar{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--dark),var(--accent))}.eamt{font-size:9px;color:var(--faint);font-weight:700}
+.etot{background:var(--dark);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.etot span{font-size:10px;color:var(--light);font-weight:800}.etot strong{font-size:13px;color:var(--accent);font-weight:900}
+
+/* EBITDA */
+.etop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ecard{border-radius:12px;padding:14px;border:1.5px solid;min-width:0}.ecard.bud{background:var(--card);border-color:var(--border)}.ecard.var{background:#ecfdf5;border-color:var(--accent)}.ecard.act{background:#d1fae5;border-color:var(--green)}
+.ecdl{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}.ecard.bud .ecdl{color:var(--muted)}.ecard.var .ecdl{color:var(--green)}.ecard.act .ecdl{color:var(--dark)}
+.ecdv{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;line-height:1;margin-bottom:3px}.ecard.bud .ecdv{color:var(--dark)}.ecard.var .ecdv{color:var(--accent)}.ecard.act .ecdv{color:var(--green)}
+.ecds{font-size:10px;font-weight:800}.ecard.bud .ecds{color:var(--faint)}.ecard.var .ecds,.ecard.act .ecds{color:var(--green)}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wcard{border-radius:10px;padding:12px 8px;text-align:center;border:1px solid;min-width:0}.wcard.pos{background:#ecfdf5;border-color:#6ee7b7}.wcard.neg{background:#fef2f2;border-color:#fecaca}
+.wlbl{font-size:8px;font-weight:800;text-transform:uppercase;margin-bottom:5px}.wcard.pos .wlbl{color:var(--dark)}.wcard.neg .wlbl{color:#7f1d1d}
+.wval{font-size:15px;font-weight:900;margin-bottom:3px}.wcard.pos .wval{color:var(--accent)}.wcard.neg .wval{color:#dc2626}.wsub{font-size:8px;font-weight:700}.wcard.pos .wsub{color:var(--green)}.wcard.neg .wsub{color:var(--reddark)}
+
+/* Cost */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ccrd{background:var(--card);border-radius:12px;border:1.5px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 2px 8px rgba(10,47,31,.07);position:relative;overflow:hidden}
+.ccrd.wn{border-color:var(--amber)}.ccrd::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}.ccrd.ok::before{background:var(--accent)}.ccrd.wn::before{background:var(--amber)}.ccrd.nt::before{background:#06b6d4}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.clbl2{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.cval{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--dark);line-height:1}.cunit{font-size:8px;color:var(--faint);margin-top:1px;font-weight:700}
+.cdot{width:28px;height:28px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}.cdot.ok{background:var(--accent)}.cdot.wn{background:var(--amber)}.cdot.nt{background:#06b6d4}
+.cfoot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border)}.cbud{font-size:9px;color:var(--muted);font-weight:700}
+.cbanner{background:var(--dark);border-radius:10px;padding:13px 16px;display:flex;flex-direction:column;gap:4px}.cbanner-l{font-size:11px;color:var(--light);font-weight:800}.cbanner-r{font-size:13px;color:var(--accent);font-weight:900}
+
+/* Table */
+.twrap{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:auto;box-shadow:0 2px 8px rgba(10,47,31,.07);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:420px}thead tr{background:var(--dark);position:sticky;top:0;z-index:1}
+th{padding:11px 12px;font-size:9px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.4px;text-align:left;white-space:nowrap}
+td{padding:9px 12px;font-size:11px;border-bottom:1px solid var(--border)}tbody tr:nth-child(even){background:#f8fafc}.tm{font-weight:800;color:var(--dark)}.tv{font-weight:900;color:var(--accent)}.tp{font-weight:800;color:var(--green)}.tn{font-weight:800;color:var(--reddark)}
+
+/* Close */
+#s9{background:var(--dark)}.s9body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;position:relative;overflow:hidden;text-align:center}
+.s9c1{position:absolute;bottom:-70px;left:-70px;width:250px;height:250px;border-radius:50%;background:var(--mid)}.s9c2{position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:var(--accent);opacity:.1}
+.s9eye{font-size:10px;font-weight:800;color:var(--light);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}.s9ttl{font-family:'Playfair Display',serif;font-size:clamp(28px,7vw,48px);font-weight:900;color:#fff;margin-bottom:22px;line-height:1.08}.s9ttl span{color:var(--accent)}
+.s9pts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;position:relative;z-index:1}.s9pt{background:rgba(255,255,255,.05);border:1px solid rgba(0,208,132,.16);border-radius:12px;padding:14px;text-align:left;display:flex;align-items:flex-start;gap:10px}
+.s9bul{width:26px;height:26px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}.s9ptx{font-size:11px;color:#fff;line-height:1.45;font-weight:600}.s9ptx strong{color:var(--accent);font-weight:900;display:block;margin-bottom:2px}
+.s9foot{flex-shrink:0;background:var(--accent);padding:11px 20px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px}.s9foot span{font-size:9px;color:var(--dark);font-weight:800;letter-spacing:.4px}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.slide.active .kcard,.slide.active .hcard,.slide.active .ccrd,.slide.active .s9pt{animation:up .3s ease both}
+@media (orientation:landscape) and (min-height:400px){
+  .body{overflow:hidden;padding-bottom:14px}.charts-col{display:grid;grid-template-columns:3fr 2fr;gap:12px;flex:1;min-height:0}.kgrid{grid-template-columns:repeat(5,1fr);flex:1;min-height:0}.hgrid{grid-template-columns:repeat(4,1fr);flex:1}.cgrid{grid-template-columns:repeat(3,1fr);flex:1;min-height:0}.s9pts{grid-template-columns:repeat(2,1fr)}
+}
+
+.auto-rec-banner{
+  position:fixed;top:12px;left:12px;z-index:99999;
+  background:#00d084;color:#0a2f1f;border:0;border-radius:999px;
+  padding:10px 16px;font-size:12px;font-weight:900;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+.auto-rec-status{
+  position:fixed;top:12px;right:12px;z-index:99999;
+  background:rgba(10,47,31,.94);color:#00d084;
+  border:1px solid rgba(0,208,132,.35);border-radius:999px;
+  padding:10px 16px;font-size:12px;font-weight:900;
+}
+
+</style>
+</head>
+<body>
+<button class="auto-rec-banner" onclick="FORCE_AUTO_PLAY()">▶ Start Auto Play</button><div class="auto-rec-status" id="autoStatus">Auto starts in 2 sec</div>
+<div class="deck">
+
+<div class="slide active" id="s1">
+  <div class="s1body">
+    <div class="s1c1"></div><div class="s1c2"></div><div class="s1c3"></div>
+    <div class="s1tag">🌿 AL DAHRA DAIRY COMPANY</div>
+    <div class="s1ttl">Executive<br><span>Dashboard</span></div>
+    <div class="s1sub">Premium financial and operational analytics for strategic leadership.</div>
+    <div class="s1chips">
+      <div class="chip"><div class="chip-l">REPORT DATE</div><div class="chip-v">March 26, 2026</div></div>
+      <div class="chip"><div class="chip-l">CURRENCY</div><div class="chip-v">AED – UAE Dirham</div></div>
+      <div class="chip"><div class="chip-l">CLASSIFICATION</div><div class="chip-v">Confidential</div></div>
+      <div class="chip"><div class="chip-l">TOTAL SLIDES</div><div class="chip-v">9 Sections</div></div>
+    </div>
+  </div>
+  <div class="s1foot"><span>KPIs</span><span>HERD</span><span>CHARTS</span><span>EBITDA</span><span>COST</span><span>TABLE</span></div>
+</div>
+
+<div class="slide" id="s2">
+  <div class="hbar"><h2>Financial Performance</h2><span class="sub">MTD & YTD vs Budget</span></div>
+  <div class="body">
+    <div class="kgrid">
+      <div class="kcard"><div class="klbl">Revenue</div><div class="kval">3.90M</div><div class="kunit">AED</div><div class="kdiv"></div><div class="ksubs"><div class="ksub"><div class="ksub-l">MTD</div><div class="ksub-v">3.90M</div></div><div class="ksub"><div class="ksub-l">YTD</div><div class="ksub-v">11.34M</div></div></div><div class="kvar br">vs Budget: -2.3%</div></div>
+      <div class="kcard"><div class="klbl">Op. Expenses</div><div class="kval">3.67M</div><div class="kunit">AED</div><div class="kdiv"></div><div class="ksubs"><div class="ksub"><div class="ksub-l">MTD</div><div class="ksub-v">3.67M</div></div><div class="ksub"><div class="ksub-l">YTD</div><div class="ksub-v">10.59M</div></div></div><div class="kvar bg">✓ Controlled</div></div>
+      <div class="kcard"><div class="klbl">Gross Profit</div><div class="kval">1.02M</div><div class="kunit">AED</div><div class="kdiv"></div><div class="ksubs"><div class="ksub"><div class="ksub-l">MTD</div><div class="ksub-v">1.02M</div></div><div class="ksub"><div class="ksub-l">YTD</div><div class="ksub-v">3.15M</div></div></div><div class="kvar br">vs Budget: -4.7%</div></div>
+      <div class="kcard"><div class="klbl">EBITDA</div><div class="kval">0.55M</div><div class="kunit">AED</div><div class="kdiv"></div><div class="ksubs"><div class="ksub"><div class="ksub-l">MTD</div><div class="ksub-v">0.55M</div></div><div class="ksub"><div class="ksub-l">YTD</div><div class="ksub-v">1.69M</div></div></div><div class="kvar bg">↑ +24K Favorable</div></div>
+      <div class="kcard wide"><div class="klbl">Net Profit</div><div class="kval">0.23M</div><div class="kunit">AED</div><div class="kdiv"></div><div class="ksubs"><div class="ksub"><div class="ksub-l">MTD</div><div class="ksub-v">0.23M</div></div><div class="ksub"><div class="ksub-l">YTD</div><div class="ksub-v">0.75M</div></div></div><div class="kvar bg">↑ +18% Exceeding Budget</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s3">
+  <div class="hbar"><h2>Analytics & Trends</h2><span class="sub">Milk Sales • Comparison</span></div>
+  <div class="body">
+    <div class="chart-block">
+      <div class="ctitle">Milk Sales — Actual vs Budget (,000 L)</div>
+      <div class="css-chart">
+        <div class="month-group"><div class="vbar actual" style="height:70%"><span class="v">1,293</span></div><div class="vbar budget" style="height:75%"><span class="v">1,386</span></div><div class="mlabel">Jan</div></div>
+        <div class="month-group"><div class="vbar actual" style="height:69%"><span class="v">1,279</span></div><div class="vbar budget" style="height:70%"><span class="v">1,289</span></div><div class="mlabel">Feb</div></div>
+        <div class="month-group"><div class="vbar actual" style="height:75%"><span class="v">1,391</span></div><div class="vbar budget" style="height:79%"><span class="v">1,459</span></div><div class="mlabel">Mar</div></div>
+        <div class="month-group"><div class="vbar budget" style="height:79%"><span class="v">1,459</span></div><div class="mlabel">Apr</div></div>
+        <div class="month-group"><div class="vbar budget" style="height:79%"><span class="v">1,459</span></div><div class="mlabel">May</div></div>
+      </div>
+      <div class="legend"><span>Actual</span><span class="comp">Budget</span></div>
+      <div class="cstats"><div class="cstat"><div class="cstatv">3,963</div><div class="cstatl">YTD Actual</div></div><div class="cstat"><div class="cstatv">4,134</div><div class="cstatl">YTD Budget</div></div><div class="cstat"><div class="cstatv red">-4.1%</div><div class="cstatl">Variance</div></div></div>
+    </div>
+    <div class="chart-block">
+      <div class="ctitle">Actual vs Budget — Financial Summary (AED M)</div>
+      <div class="finbars">
+        <div class="finitem"><div class="vbar actual" style="height:87%"><span class="v">3.90</span></div><div class="vbar budget" style="height:89%"><span class="v">3.99</span></div><div class="mlabel">Revenue</div></div>
+        <div class="finitem"><div class="vbar actual" style="height:82%"><span class="v">3.67</span></div><div class="vbar budget" style="height:85%"><span class="v">3.82</span></div><div class="mlabel">OPEX</div></div>
+        <div class="finitem"><div class="vbar actual" style="height:23%"><span class="v">1.02</span></div><div class="vbar budget" style="height:24%"><span class="v">1.07</span></div><div class="mlabel">GP</div></div>
+        <div class="finitem"><div class="vbar actual" style="height:14%"><span class="v">0.55</span></div><div class="vbar budget" style="height:13%"><span class="v">0.53</span></div><div class="mlabel">EBITDA</div></div>
+        <div class="finitem"><div class="vbar actual" style="height:8%"><span class="v">0.23</span></div><div class="vbar budget" style="height:7%"><span class="v">0.20</span></div><div class="mlabel">Net</div></div>
+      </div>
+      <div class="legend"><span>Actual</span><span class="comp">Budget</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s4">
+  <div class="hbar"><h2>Herd & Production Metrics</h2><span class="sub">Actual vs Budget vs PY</span></div>
+  <div class="body">
+    <div class="hgrid">
+      <div class="hcard wn"><div class="hlbl">Milking Cows</div><div class="hval">1,275</div><div class="hunit">Head</div><div class="pt"><div class="pf wn" style="width:90%"></div></div><div class="hbadges"><span class="badge br">↓ -10% Bud</span><span class="badge br">↓ -19% PY</span></div><div class="hbud">Budget: 1,421 Head</div></div>
+      <div class="hcard ok"><div class="hlbl">Daily Milk/Cow</div><div class="hval">36.10</div><div class="hunit">Liters</div><div class="pt"><div class="pf ok" style="width:100%"></div></div><div class="hbadges"><span class="badge bg">↑ +8% Bud</span><span class="badge bg">↑ +6% PY</span></div><div class="hbud">Budget: 33.50 L</div></div>
+      <div class="hcard ok"><div class="hlbl">Rolling Herd Avg</div><div class="hval">34.20</div><div class="hunit">L / day</div><div class="pt"><div class="pf ok" style="width:98%"></div></div><div class="hbadges"><span class="badge bg">↑ +9.3% Bud</span><span class="badge bg">↑ +7% PY</span></div><div class="hbud">Budget: 31.30 L</div></div>
+      <div class="hcard ok"><div class="hlbl">Unit Contribution</div><div class="hval">1.02</div><div class="hunit">AED / Liter</div><div class="pt"><div class="pf ok" style="width:100%"></div></div><div class="hbadges"><span class="badge bg">↑ +7% Bud</span><span class="badge bg">↑ +4% PY</span></div><div class="hbud">Budget: 0.95 AED/L</div></div>
+    </div>
+    <div class="halert">⚠ Herd Health Status: Not Yet Identified — Awaiting Assessment</div>
+  </div>
+</div>
+
+<div class="slide" id="s5">
+  <div class="hbar"><h2>Operating Expenses</h2><span class="sub">MTD Breakdown</span></div>
+  <div class="body">
+    <div class="donut-block"><div class="ctitle">Expense Breakdown</div><div class="donut-css"><div class="donut"></div></div></div>
+    <div class="card" style="padding:16px">
+      <div class="erows">
+        <div class="erow"><div class="erowh"><div class="ename"><div class="edot" style="background:var(--dark)"></div>Feed & Medicine</div><div class="epct">53%</div></div><div class="etrack"><div class="ebar" style="width:53%"></div></div><div class="eamt">AED 1,946K</div></div>
+        <div class="erow"><div class="erowh"><div class="ename"><div class="edot" style="background:var(--mid)"></div>Personnel & Overhead</div><div class="epct">26%</div></div><div class="etrack"><div class="ebar" style="width:26%"></div></div><div class="eamt">AED 954K</div></div>
+        <div class="erow"><div class="erowh"><div class="ename"><div class="edot" style="background:var(--accent)"></div>General & Admin</div><div class="epct">14%</div></div><div class="etrack"><div class="ebar" style="width:14%"></div></div><div class="eamt">AED 514K</div></div>
+        <div class="erow"><div class="erowh"><div class="ename"><div class="edot" style="background:var(--light)"></div>Other & Depreciation</div><div class="epct">7%</div></div><div class="etrack"><div class="ebar" style="width:7%"></div></div><div class="eamt">AED 257K</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="etot"><span>Total OpEx (MTD)</span><strong>AED 3.67M</strong></div><div class="etot" style="background:var(--mid)"><span>Total OpEx (YTD)</span><strong>AED 10.59M</strong></div></div>
+  </div>
+</div>
+
+<div class="slide" id="s6">
+  <div class="hbar"><h2>EBITDA Bridge</h2><span class="sub">Budget to Actual Waterfall</span></div>
+  <div class="body">
+    <div class="etop"><div class="ecard bud"><div class="ecdl">Budget EBITDA</div><div class="ecdv">531</div><div class="ecds">Thousand AED</div></div><div class="ecard var"><div class="ecdl">Total Variance</div><div class="ecdv">+24K</div><div class="ecds">↑ Above Budget 4.5%</div></div><div class="ecard act"><div class="ecdl">Actual EBITDA</div><div class="ecdv">555</div><div class="ecds">✓ Favorable</div></div></div>
+    <div class="card" style="padding:14px">
+      <div style="font-size:10px;font-weight:800;color:var(--dark);margin-bottom:10px">Waterfall Components</div>
+      <div class="wgrid">
+        <div class="wcard pos"><div class="wlbl">Livestock</div><div class="wval">+118K</div><div class="wsub">Sales</div></div>
+        <div class="wcard pos"><div class="wlbl">G&A</div><div class="wval">+74K</div><div class="wsub">Savings</div></div>
+        <div class="wcard pos"><div class="wlbl">COGS</div><div class="wval">+34K</div><div class="wsub">Control</div></div>
+        <div class="wcard pos"><div class="wlbl">Personnel</div><div class="wval">+6K</div><div class="wsub">OH</div></div>
+        <div class="wcard neg"><div class="wlbl">Milk</div><div class="wval">-169K</div><div class="wsub">Sales</div></div>
+        <div class="wcard neg"><div class="wlbl">Bull</div><div class="wval">-25K</div><div class="wsub">Sales</div></div>
+        <div class="wcard neg"><div class="wlbl">Other</div><div class="wval">-12K</div><div class="wsub">Sales</div></div>
+        <div class="wcard pos"><div class="wlbl">Net</div><div class="wval">+24K</div><div class="wsub">Result</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s7">
+  <div class="hbar"><h2>Cost per Liter Analysis</h2><span class="sub">Actual vs Budget • Mar 26</span></div>
+  <div class="body">
+    <div class="cgrid">
+      <div class="ccrd ok"><div class="ctop"><div><div class="clbl2">Feed & Medicine</div><div class="cval">1.41</div><div class="cunit">AED/L Actual</div></div><div class="cdot ok">✓</div></div><div class="cfoot"><span class="cbud">Budget: 1.44</span><span class="badge bg">↓ Below</span></div></div>
+      <div class="ccrd ok"><div class="ctop"><div><div class="clbl2">Manpower</div><div class="cval">0.16</div><div class="cunit">AED/L Actual</div></div><div class="cdot ok">✓</div></div><div class="cfoot"><span class="cbud">Budget: 0.18</span><span class="badge bg">↓ Below</span></div></div>
+      <div class="ccrd wn"><div class="ctop"><div><div class="clbl2">Other O.H.</div><div class="cval">0.16</div><div class="cunit">AED/L Actual</div></div><div class="cdot wn">!</div></div><div class="cfoot"><span class="cbud">Budget: 0.13</span><span class="badge ba">↑ Above</span></div></div>
+      <div class="ccrd ok"><div class="ctop"><div><div class="clbl2">General & Admin</div><div class="cval">0.12</div><div class="cunit">AED/L Actual</div></div><div class="cdot ok">✓</div></div><div class="cfoot"><span class="cbud">Budget: 0.17</span><span class="badge bg">↓ Below</span></div></div>
+      <div class="ccrd wn"><div class="ctop"><div><div class="clbl2">Personnel O.H.</div><div class="cval">0.21</div><div class="cunit">AED/L Actual</div></div><div class="cdot wn">!</div></div><div class="cfoot"><span class="cbud">Budget: 0.20</span><span class="badge ba">↑ Above</span></div></div>
+      <div class="ccrd nt"><div class="ctop"><div><div class="clbl2">Management O.H.</div><div class="cval">0.10</div><div class="cunit">AED/L Actual</div></div><div class="cdot nt">=</div></div><div class="cfoot"><span class="cbud">Budget: 0.10</span><span class="badge bn">= Target</span></div></div>
+    </div>
+    <div class="cbanner"><span class="cbanner-l">TOTAL COST/LITER — Actual: <strong style="color:var(--accent)">2.30 AED/L</strong> vs Budget: 2.35</span><span class="cbanner-r">✓ Under Budget by 0.05 AED/L</span></div>
+  </div>
+</div>
+
+<div class="slide" id="s8">
+  <div class="hbar"><h2>Summary Metrics</h2><span class="sub">MTD · YTD · Budget · Status</span></div>
+  <div class="body">
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Metric</th><th>MTD</th><th>YTD</th><th>vs Bud</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="tm">Revenue (AED)</td><td class="tv">3.90M</td><td class="tv">11.34M</td><td class="tn">-2.3%</td><td><span class="badge bg">✓ On Track</span></td></tr>
+          <tr><td class="tm">Op. Expenses</td><td class="tv">3.67M</td><td class="tv">10.59M</td><td class="tp">-5%</td><td><span class="badge bg">✓ Controlled</span></td></tr>
+          <tr><td class="tm">Gross Profit</td><td class="tv">1.02M</td><td class="tv">3.15M</td><td class="tn">-4.7%</td><td><span class="badge bg">✓ Monitored</span></td></tr>
+          <tr><td class="tm">EBITDA</td><td class="tv">0.55M</td><td class="tv">1.69M</td><td class="tp">+24K</td><td><span class="badge bg">✓ Favorable</span></td></tr>
+          <tr><td class="tm">Net Profit</td><td class="tv">0.23M</td><td class="tv">0.75M</td><td class="tp">+18%</td><td><span class="badge bg">✓ Exceeding</span></td></tr>
+          <tr><td class="tm">Milking Cows</td><td class="tv">1,275</td><td class="tv">—</td><td class="tn">-9%</td><td><span class="badge bn">→ Monitored</span></td></tr>
+          <tr><td class="tm">Milk/Cow (L)</td><td class="tv">36.10</td><td class="tv">—</td><td class="tp">+8%</td><td><span class="badge bg">✓ Improving</span></td></tr>
+          <tr><td class="tm">Gross Margin</td><td class="tv">26%</td><td class="tv">28%</td><td class="tn">-1%</td><td><span class="badge bg">✓ Healthy</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:9px;color:var(--faint);text-align:center">Scroll table horizontally if needed</p>
+  </div>
+</div>
+
+<div class="slide" id="s9">
+  <div class="s9body">
+    <div class="s9c1"></div><div class="s9c2"></div>
+    <div class="s9eye">Al Dahra Dairy Company • Mar 2026</div>
+    <div class="s9ttl">Key <span>Takeaways</span></div>
+    <div class="s9pts">
+      <div class="s9pt"><div class="s9bul">💰</div><div class="s9ptx"><strong>Net Profit +18% vs Budget</strong>Exceeding targets through disciplined cost management.</div></div>
+      <div class="s9pt"><div class="s9bul">⚡</div><div class="s9ptx"><strong>EBITDA +24K Favorable</strong>Livestock & G&A savings offset milk shortfall.</div></div>
+      <div class="s9pt"><div class="s9bul">🐄</div><div class="s9ptx"><strong>Milk Yield/Cow +8%</strong>Efficiency up despite lower herd count (-10%).</div></div>
+      <div class="s9pt"><div class="s9bul">📊</div><div class="s9ptx"><strong>Cost/Liter 2.30 AED</strong>0.05 below budget — strong cost discipline.</div></div>
+    </div>
+  </div>
+  <div class="s9foot"><span>CONFIDENTIAL</span><span>AL DAHRA DAIRY</span><span>MARCH 26, 2026</span></div>
+</div>
+</div>
+
+<div class="nav">
+  <button class="nbtn" id="prev" onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="ctr" id="ctr">1 / 9</span>
+  <button class="nbtn" id="next" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotsEl = document.getElementById('dots');
+let cur = 0;
+slides.forEach((_,i)=>{const d=document.createElement('button');d.className='dot'+(i===0?' on':'');d.onclick=()=>goTo(i);dotsEl.appendChild(d);});
+function goTo(n){if(n===cur)return;slides[cur].classList.remove('active');slides[cur].classList.add('out');setTimeout(()=>slides[cur].classList.remove('out'),370);cur=n;slides[cur].classList.add('active');document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===n));document.getElementById('ctr').textContent=(n+1)+' / '+slides.length;document.getElementById('prev').disabled=n===0;document.getElementById('next').disabled=n===slides.length-1;}
+function go(d){goTo(Math.max(0,Math.min(slides.length-1,cur+d)));}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);});
+document.getElementById('prev').disabled=true;
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>44)go(dx<0?1:-1);},{passive:true});
+</script>
+
+<script>
+/* FORCE AUTOPLAY - independent from original navigation */
+(function(){
+  const INTERVAL = 3800;
+  let timer = null;
+  let current = 0;
+
+  function qs(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  function setSlide(index){
+    const slides = qs('.slide');
+    if(!slides.length) return;
+    current = Math.max(0, Math.min(slides.length - 1, index));
+
+    slides.forEach((s,i)=>{
+      if(i === current){
+        s.classList.add('active');
+        s.classList.remove('out');
+        s.style.opacity = '1';
+        s.style.pointerEvents = 'all';
+        s.style.transform = 'translateX(0)';
+        s.style.zIndex = '10';
+      }else{
+        s.classList.remove('active');
+        s.classList.remove('out');
+        s.style.opacity = '0';
+        s.style.pointerEvents = 'none';
+        s.style.transform = i < current ? 'translateX(-6vw)' : 'translateX(6vw)';
+        s.style.zIndex = '1';
+      }
+    });
+
+    qs('.dot').forEach((d,i)=>d.classList.toggle('on', i === current));
+    const ctr = document.getElementById('ctr');
+    if(ctr) ctr.textContent = (current + 1) + ' / ' + slides.length;
+
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    if(prev) prev.disabled = current === 0;
+    if(next) next.disabled = current === slides.length - 1;
+
+    const status = document.getElementById('autoStatus');
+    if(status) status.textContent = 'Slide ' + (current + 1) + ' / ' + slides.length;
+  }
+
+  window.FORCE_AUTO_PLAY = function(){
+    const slides = qs('.slide');
+    if(!slides.length) return;
+
+    if(timer) clearInterval(timer);
+    setSlide(0);
+
+    timer = setInterval(()=>{
+      if(current >= slides.length - 1){
+        clearInterval(timer);
+        timer = null;
+        const status = document.getElementById('autoStatus');
+        if(status) status.textContent = 'Finished - click Start to replay';
+        return;
+      }
+      setSlide(current + 1);
+    }, INTERVAL);
+  };
+
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>window.FORCE_AUTO_PLAY(), 2000);
+  });
+})();
+</script>
+
+</body>
+</html>
